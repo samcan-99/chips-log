@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pita Production Log</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pita Log" />
+  <meta name="theme-color" content="#0b1118" />
+  <style>
+    :root {
+      --bg: #0b1118;
+      --card: #131c27;
+      --input: #0e1620;
+      --border: #243244;
+      --text: #eef4fb;
+      --muted: #93a4b8;
+      --accent: #2ea0ff;
+      --ok: #2fd17a;
+      --warn: #f5b942;
+      --bad: #ff6b6b;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 14px 36px 14px;
+    }
+
+    /* Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background-color: var(--input);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .pill-ok {
+      color: var(--ok);
+      border-color: rgba(47, 209, 122, 0.4);
+      background-color: rgba(47, 209, 122, 0.12);
+    }
+
+    .pill-warn {
+      color: var(--warn);
+      border-color: rgba(245, 185, 66, 0.45);
+      background-color: rgba(245, 185, 66, 0.12);
+    }
+
+    .pill-bad {
+      color: var(--bad);
+      border-color: rgba(255, 107, 107, 0.45);
+      background-color: rgba(255, 107, 107, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: #1b2838;
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #061320;
+    }
+
+    .btn-ok {
+      background-color: var(--ok);
+      border-color: var(--ok);
+      color: #052614;
+    }
+
+    .btn-danger {
+      background-color: rgba(255, 107, 107, 0.14);
+      border-color: rgba(255, 107, 107, 0.45);
+      color: var(--bad);
+    }
+
+    /* Main Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .form-grid {
+        grid-template-columns: 1.12fr 0.88fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 14px 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--input);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input[readonly] {
+      opacity: 0.72;
+      background-color: #0a1017;
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Segmented Shift Toggle */
+    .shift-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .shift-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 52px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--input);
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .shift-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #061320;
+    }
+
+    /* Rollover Stack Runs */
+    .rollover-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .rollover-row {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+      background-color: #0c131c;
+    }
+
+    .rollover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .btn-remove-rollover {
+      appearance: none;
+      -webkit-appearance: none;
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      background-color: rgba(255, 107, 107, 0.14);
+      color: var(--bad);
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-add-rollover {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      min-height: 50px;
+      margin-top: 10px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed var(--border);
+      background-color: transparent;
+      color: var(--accent);
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Steppers */
+    .stepper {
+      display: grid;
+      grid-template-columns: 58px 1fr 58px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stepper input {
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .step-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 52px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: #1b2838;
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      background-color: #24364c;
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 56px;
+      font-size: 1.08rem;
+      margin-top: 4px;
+    }
+
+    /* Last Submitted Footer */
+    .last-footer {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .last-footer strong {
+      color: var(--text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      background-color: rgba(5, 9, 14, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .modal-sm {
+      max-width: 420px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .section-box {
+      background-color: var(--input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    /* Pre-Save Check Modal Summary */
+    .check-summary {
+      background-color: var(--input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(36, 50, 68, 0.65);
+    }
+
+    .check-row:last-child {
+      border-bottom: none;
+    }
+
+    .check-key {
+      color: var(--muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .check-val {
+      color: var(--text);
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .check-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Dashboard */
+    .dash-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #162130;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #061320;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .stat-tile {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Supervisors Manager */
+    .sup-add-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .sup-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 48px;
+    }
+
+    .sup-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background-color: #1b2838;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sup-rm {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      background-color: rgba(255, 107, 107, 0.14);
+      color: var(--bad);
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* URL Button Grid */
+    .url-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .ping-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 1.2em;
+      color: var(--muted);
+    }
+
+    .ping-ok { color: var(--ok); }
+    .ping-bad { color: var(--bad); }
+
+    /* Bottom Settings Actions */
+    .settings-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .settings-actions .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background-color: #1c2939;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; }
+    .toast.ok { border-color: var(--ok); color: var(--ok); }
+    .toast.warn { border-color: var(--warn); color: var(--warn); }
+    .toast.bad { border-color: var(--bad); color: var(--bad); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header Bar -->
+    <header class="topbar">
+      <div class="brand">Pita Production Log</div>
+      <div class="topbar-right">
+        <span id="syncPill" class="pill">Offline / Local</span>
+        <button id="openSettingsBtn" type="button" class="btn btn-sm">Settings</button>
+      </div>
+    </header>
+
+    <!-- Operator Form -->
+    <form id="shiftForm" autocomplete="off">
+      <div class="form-grid">
+        <!-- Card 1: Shift & Stacks -->
+        <section class="card">
+          <h2 class="card-title">Shift &amp; Stacks</h2>
+
+          <div class="shift-toggle" role="group" aria-label="Shift Toggle">
+            <button type="button" class="shift-btn active" data-shift="First">First</button>
+            <button type="button" class="shift-btn" data-shift="Second">Second</button>
+            <button type="button" class="shift-btn" data-shift="Third">Third</button>
+          </div>
+
+          <div class="field">
+            <label for="shiftDate">Shift Date</label>
+            <input type="date" id="shiftDate" required />
+          </div>
+
+          <div class="field">
+            <label for="leadSelect">Supervisor / Lead</label>
+            <select id="leadSelect" required>
+              <option value="">Add supervisors in Settings...</option>
+            </select>
+          </div>
+
+          <div class="row-2 field">
+            <div>
+              <label for="startTime">Start Time</label>
+              <input type="time" id="startTime" required />
+            </div>
+            <div>
+              <label for="finishTime">Finish Time</label>
+              <input type="time" id="finishTime" required />
+            </div>
+          </div>
+
+          <div class="row-2 field">
+            <div>
+              <label for="startStack">Start Stack</label>
+              <input type="number" id="startStack" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 1" required />
+            </div>
+            <div>
+              <label for="finishStack">Finish Stack</label>
+              <input type="number" id="finishStack" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 50" required />
+            </div>
+          </div>
+
+          <div id="rolloverRuns" class="rollover-list"></div>
+          <button id="addRolloverBtn" type="button" class="btn-add-rollover" title="Add rollover run">+ Add another stack run</button>
+        </section>
+
+        <!-- Card 2: Waste + Submit -->
+        <section class="card">
+          <h2 class="card-title">Waste</h2>
+
+          <div class="field">
+            <label for="flourWaste">Flour Waste (Full Bags Only)</label>
+            <div class="stepper">
+              <button id="flourMinus" type="button" class="step-btn" aria-label="Decrease flour waste">−</button>
+              <input type="number" id="flourWaste" min="0" step="1" value="0" inputmode="numeric" />
+              <button id="flourPlus" type="button" class="step-btn" aria-label="Increase flour waste">+</button>
+            </div>
+          </div>
+
+          <div id="flourReasonField" class="field" style="display: none;">
+            <label for="flourWasteReason">Flour Waste Reason</label>
+            <select id="flourWasteReason">
+              <option value="">Select reason...</option>
+              <option value="Mice / rodent damage">Mice / rodent damage</option>
+              <option value="Torn bag">Torn bag</option>
+              <option value="Damp / wet">Damp / wet</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="binWaste">Bin Waste (Bins)</label>
+            <div class="stepper">
+              <button id="binMinus" type="button" class="step-btn" aria-label="Decrease bin waste">−</button>
+              <input type="number" id="binWaste" min="0" step="0.25" value="0" inputmode="decimal" />
+              <button id="binPlus" type="button" class="step-btn" aria-label="Increase bin waste">+</button>
+            </div>
+          </div>
+
+          <div id="binReasonField" class="field" style="display: none;">
+            <label for="binWasteReason">Bin Waste Reason</label>
+            <select id="binWasteReason">
+              <option value="">Select reason...</option>
+              <option value="Fermentation">Fermentation</option>
+              <option value="Metal detector">Metal detector</option>
+              <option value="Floor / dropped">Floor / dropped</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes (Optional)</label>
+            <textarea id="notes" placeholder="Optional shift notes..."></textarea>
+          </div>
+
+          <button id="submitBtn" type="submit" class="btn btn-ok submit-btn">✓ Submit Shift Log</button>
+        </section>
+      </div>
+    </form>
+
+    <!-- Minimal Last Submitted Footer -->
+    <footer id="lastSyncFooter" class="last-footer">
+      Last submitted: <strong>None yet</strong>
+    </footer>
+  </div>
+
+  <!-- Iframe-Safe Pre-Save Check Modal -->
+  <div id="checkModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h2 id="checkTitle">Check Before Saving</h2>
+      </div>
+      <div id="checkSummary" class="check-summary"></div>
+      <div class="check-actions">
+        <button id="cancelCheckBtn" type="button" class="btn">Cancel</button>
+        <button id="confirmCheckBtn" type="button" class="btn btn-ok">OK — Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Prompt Modal -->
+  <div id="pinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h2 id="pinTitle">Enter Settings PIN</h2>
+        <button id="closePinBtn" type="button" class="btn btn-sm">Close</button>
+      </div>
+      <div class="field">
+        <label for="pinInput">PIN</label>
+        <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="••••" />
+      </div>
+      <button id="unlockPinBtn" type="button" class="btn btn-primary" style="width: 100%;">Unlock</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="closeSettingsBtn" type="button" class="btn btn-sm">Close</button>
+      </div>
+
+      <!-- Section 1: Date-Range Dashboard (Synced Entries Only) -->
+      <div class="section-box">
+        <div class="section-label">Date-Range Dashboard (Synced Only)</div>
+        <div class="dash-presets">
+          <button type="button" class="preset-btn active" data-days="7">7 Days</button>
+          <button type="button" class="preset-btn" data-days="14">14 Days</button>
+          <button type="button" class="preset-btn" data-days="30">30 Days</button>
+          <button type="button" class="preset-btn" data-days="all">All</button>
+        </div>
+        <div class="row-2">
+          <div>
+            <label for="dashFrom">From</label>
+            <input type="date" id="dashFrom" />
+          </div>
+          <div>
+            <label for="dashTo">To</label>
+            <input type="date" id="dashTo" />
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="stat-tile">
+            <div class="stat-label">Total Stacks</div>
+            <div id="statTotalStacks" class="stat-val">0</div>
+            <div id="statShiftCount" class="stat-sub">0 shifts</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Daily Avg</div>
+            <div id="statDailyAvg" class="stat-val">0.0</div>
+            <div id="statDayCount" class="stat-sub">0 days</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Overall Rate</div>
+            <div id="statOverallRate" class="stat-val">0.0</div>
+            <div class="stat-sub">stacks / hr</div>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="stat-tile">
+            <div class="stat-label">First</div>
+            <div id="statFirstAvg" class="stat-val">0.0</div>
+            <div id="statFirstRate" class="stat-sub">0.0 / hr</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Second</div>
+            <div id="statSecondAvg" class="stat-val">0.0</div>
+            <div id="statSecondRate" class="stat-sub">0.0 / hr</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Third</div>
+            <div id="statThirdAvg" class="stat-val">0.0</div>
+            <div id="statThirdRate" class="stat-sub">0.0 / hr</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Supervisors / Leads -->
+      <div class="section-box">
+        <div class="section-label">Supervisors / Leads</div>
+        <div class="sup-add-row">
+          <input type="text" id="newSupervisorInput" placeholder="Add supervisor name..." />
+          <button type="button" id="addSupervisorBtn" class="btn btn-primary">Add</button>
+        </div>
+        <div id="supervisorList" class="sup-list"></div>
+      </div>
+
+      <!-- Section 3: Google Apps Script /exec URL -->
+      <div class="section-box">
+        <div class="section-label">Google Apps Script /exec URL</div>
+        <input type="url" id="endpointUrl" placeholder="https://script.google.com/macros/s/.../exec" readonly />
+        <div class="url-btn-grid">
+          <button id="toggleEditUrlBtn" type="button" class="btn">Edit</button>
+          <button id="testPingBtn" type="button" class="btn">Test Ping</button>
+        </div>
+        <div id="pingStatus" class="ping-status"></div>
+      </div>
+
+      <!-- Section 4: Change PIN -->
+      <div class="section-box">
+        <div class="section-label">Settings PIN</div>
+        <label for="newPinInput">New PIN (leave blank to keep current)</label>
+        <input type="password" id="newPinInput" inputmode="numeric" maxlength="8" placeholder="Default: 1234" />
+      </div>
+
+      <!-- Section 5: Bottom Actions -->
+      <div class="settings-actions">
+        <button id="saveSettingsBtn" type="button" class="btn btn-primary btn-full">Save Settings</button>
+        <button id="exportCsvBtn" type="button" class="btn">Export Pending CSV</button>
+        <button id="clearSyncedBtn" type="button" class="btn btn-danger">Clear Synced History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DB_NAME = 'PitaLogDB_v4';
+      var DB_VERSION = 2;
+      var KEY_LAST_FINISH = 'pita_last_finish_v1';
+      var KEY_PRIOR_FINISH_TIME = 'pita_prior_finish_time_v1';
+      var SHIFT_ORDER = ['First', 'Second', 'Third'];
+
+      var DEFAULT_SETTINGS = {
+        pin: '1234',
+        endpointUrl: '',
+        supervisors: [],
+        shiftTimes: {
+          First: { start: '06:00', end: '15:00' },
+          Second: { start: '15:00', end: '22:00' },
+          Third: { start: '22:00', end: '06:00' }
+        }
+      };
+
+      var db = null;
+      var currentShift = 'First';
+      var rolloverRuns = [];
+      var toastTimer = null;
+      var pendingSave = null;
+      var settings = cloneSettings(DEFAULT_SETTINGS);
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function cloneSettings(src) {
+        return {
+          pin: (src && src.pin) ? String(src.pin) : '1234',
+          endpointUrl: (src && src.endpointUrl) ? String(src.endpointUrl) : '',
+          supervisors: (src && Array.isArray(src.supervisors))
+            ? src.supervisors.slice()
+            : [],
+          shiftTimes: {
+            First: { start: '06:00', end: '15:00' },
+            Second: { start: '15:00', end: '22:00' },
+            Third: { start: '22:00', end: '06:00' }
+          }
+        };
+      }
+
+      function safeLocalGet(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function safeLocalSet(key, val) {
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (err) {
+          /* ignore storage restrictions */
+        }
+      }
+
+      function toast(msg, kind) {
+        var el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'toast show' + (kind ? ' ' + kind : '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.className = 'toast';
+        }, 3200);
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function getTodayISO() {
+        var d = new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function addDaysISO(iso, days) {
+        if (!iso) return getTodayISO();
+        var parts = String(iso).split('-');
+        if (parts.length !== 3) return getTodayISO();
+        var dt = new Date(
+          parseInt(parts[0], 10),
+          parseInt(parts[1], 10) - 1,
+          parseInt(parts[2], 10)
+        );
+        dt.setDate(dt.getDate() + days);
+        return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+      }
+
+      function formatShortDateISO(iso) {
+        if (!iso) return '';
+        var parts = String(iso).split('-');
+        if (parts.length !== 3) return iso;
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var mIdx = parseInt(parts[1], 10) - 1;
+        var day = parseInt(parts[2], 10);
+        return day + ' ' + (months[mIdx] || parts[1]);
+      }
+
+      function formatShortTimestamp(isoStr) {
+        var dt = new Date(isoStr);
+        if (isNaN(dt.getTime())) return '';
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        var day = dt.getDate();
+        var mon = months[dt.getMonth()];
+        var hrs = dt.getHours();
+        var mins = pad2(dt.getMinutes());
+        var ampm = hrs >= 12 ? 'p.m.' : 'a.m.';
+        var h12 = hrs % 12;
+        if (h12 === 0) h12 = 12;
+        return day + ' ' + mon + ' ' + h12 + ':' + mins + ' ' + ampm;
+      }
+
+      function calcDurationHours(startStr, endStr) {
+        if (!startStr || !endStr) return 0;
+        var s = String(startStr).split(':');
+        var e = String(endStr).split(':');
+        if (s.length < 2 || e.length < 2) return 0;
+        var sm = parseInt(s[0], 10) * 60 + parseInt(s[1], 10);
+        var em = parseInt(e[0], 10) * 60 + parseInt(e[1], 10);
+        var diff = em - sm;
+        if (diff <= 0) diff += 1440;
+        return diff / 60;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getRunsSummary(primaryDate, startVal, finishVal, rollovers) {
+        var s = parseFloat(startVal);
+        var f = parseFloat(finishVal);
+        var total = 0;
+        var parts = [];
+        var hasRollover = rollovers && rollovers.length > 0;
+
+        if (!isNaN(s) && !isNaN(f)) {
+          total += Math.max(0, f - s);
+          if (hasRollover) {
+            parts.push(formatShortDateISO(primaryDate) + ': ' + s + '\u2013' + f);
+          } else {
+            parts.push(s + '\u2013' + f);
+          }
+        }
+
+        if (hasRollover) {
+          for (var i = 0; i < rollovers.length; i++) {
+            var r = rollovers[i];
+            var rs = parseFloat(r.startStack);
+            var rf = parseFloat(r.finishStack);
+            if (!isNaN(rs) && !isNaN(rf)) {
+              total += Math.max(0, rf - rs);
+              parts.push(formatShortDateISO(r.date) + ': ' + rs + '\u2013' + rf);
+            }
+          }
+        }
+
+        return {
+          totalStacks: total,
+          rangeText: parts.join(' | ')
+        };
+      }
+
+      /* Waste Reason Auto-Hide Logic */
+      function updateWasteReasons() {
+        var flourVal = parseFloat($('flourWaste').value) || 0;
+        var binVal = parseFloat($('binWaste').value) || 0;
+
+        if (flourVal > 0) {
+          $('flourReasonField').style.display = 'block';
+        } else {
+          $('flourReasonField').style.display = 'none';
+          $('flourWasteReason').value = '';
+        }
+
+        if (binVal > 0) {
+          $('binReasonField').style.display = 'block';
+        } else {
+          $('binReasonField').style.display = 'none';
+          $('binWasteReason').value = '';
+        }
+      }
+
+      /* IndexedDB Helpers */
+      function openDatabase(callback) {
+        if (!window.indexedDB) {
+          callback(new Error('IndexedDB unavailable'));
+          return;
+        }
+        try {
+          var req = window.indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = function (evt) {
+            var d = evt.target.result;
+            if (!d.objectStoreNames.contains('entries')) {
+              d.createObjectStore('entries', { keyPath: 'id' });
+            }
+            if (!d.objectStoreNames.contains('meta')) {
+              d.createObjectStore('meta', { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = function (evt) {
+            db = evt.target.result;
+            callback(null, db);
+          };
+          req.onerror = function () {
+            callback(req.error || new Error('Failed to open database'));
+          };
+        } catch (err) {
+          callback(err);
+        }
+      }
+
+      function dbGetAllEntries(callback) {
+        if (!db) {
+          callback([]);
+          return;
+        }
+        try {
+          var tx = db.transaction('entries', 'readonly');
+          var req = tx.objectStore('entries').getAll();
+          req.onsuccess = function () {
+            callback(req.result || []);
+          };
+          req.onerror = function () {
+            callback([]);
+          };
+        } catch (err) {
+          callback([]);
+        }
+      }
+
+      function dbSaveEntry(record, callback) {
+        if (!db) {
+          if (callback) callback(new Error('No database'));
+          return;
+        }
+        try {
+          var tx = db.transaction('entries', 'readwrite');
+          tx.objectStore('entries').put(record);
+          tx.oncomplete = function () {
+            if (callback) callback(null);
+          };
+          tx.onerror = function () {
+            if (callback) callback(tx.error || new Error('Save failed'));
+          };
+        } catch (err) {
+          if (callback) callback(err);
+        }
+      }
+
+      function dbLoadSettings(callback) {
+        if (!db) {
+          callback(cloneSettings(DEFAULT_SETTINGS));
+          return;
+        }
+        try {
+          var tx = db.transaction('meta', 'readonly');
+          var req = tx.objectStore('meta').get('settings');
+          req.onsuccess = function () {
+            if (req.result && req.result.value) {
+              callback(cloneSettings(req.result.value));
+            } else {
+              var seeded = cloneSettings(DEFAULT_SETTINGS);
+              dbSaveSettings(seeded, function () {
+                callback(seeded);
+              });
+            }
+          };
+          req.onerror = function () {
+            callback(cloneSettings(DEFAULT_SETTINGS));
+          };
+        } catch (err) {
+          callback(cloneSettings(DEFAULT_SETTINGS));
+        }
+      }
+
+      function dbSaveSettings(obj, callback) {
+        if (!db) {
+          if (callback) callback();
+          return;
+        }
+        try {
+          var tx = db.transaction('meta', 'readwrite');
+          tx.objectStore('meta').put({ key: 'settings', value: cloneSettings(obj) });
+          tx.oncomplete = function () {
+            if (callback) callback();
+          };
+          tx.onerror = function () {
+            if (callback) callback();
+          };
+        } catch (err) {
+          if (callback) callback();
+        }
+      }
+
+      /* Shift Control */
+      function setActiveShift(shift, usePriorFinish) {
+        if (!settings.shiftTimes[shift]) {
+          shift = 'First';
+        }
+        currentShift = shift;
+
+        var btns = document.querySelectorAll('.shift-btn');
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].getAttribute('data-shift') === shift) {
+            btns[i].classList.add('active');
+          } else {
+            btns[i].classList.remove('active');
+          }
+        }
+
+        var def = settings.shiftTimes[shift];
+        var priorFinish = safeLocalGet(KEY_PRIOR_FINISH_TIME);
+        $('startTime').value = (usePriorFinish && priorFinish) ? priorFinish : def.start;
+        $('finishTime').value = def.end;
+      }
+
+      /* Supervisor Dropdown & Manager */
+      function renderLeadSelect() {
+        var sel = $('leadSelect');
+        if (!sel) return;
+        var prev = sel.value;
+        var list = settings.supervisors || [];
+
+        sel.innerHTML = '';
+        var ph = document.createElement('option');
+        ph.value = '';
+        ph.textContent = list.length ? 'Select supervisor...' : 'Add supervisors in Settings...';
+        sel.appendChild(ph);
+
+        var found = false;
+        for (var i = 0; i < list.length; i++) {
+          var name = list[i];
+          var opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+          if (name === prev) found = true;
+        }
+
+        sel.value = found ? prev : '';
+      }
+
+      function renderSupervisorList() {
+        var box = $('supervisorList');
+        if (!box) return;
+        var list = settings.supervisors || [];
+        box.innerHTML = '';
+
+        if (!list.length) {
+          box.innerHTML = '<span style="color:#93a4b8;font-size:0.86rem;">No supervisors added yet.</span>';
+          return;
+        }
+
+        for (var i = 0; i < list.length; i++) {
+          (function (idx) {
+            var name = list[idx];
+            var pill = document.createElement('span');
+            pill.className = 'sup-pill';
+
+            var txt = document.createElement('span');
+            txt.textContent = name;
+            pill.appendChild(txt);
+
+            var rm = document.createElement('button');
+            rm.type = 'button';
+            rm.className = 'sup-rm';
+            rm.textContent = '\u00d7';
+            rm.setAttribute('aria-label', 'Remove ' + name);
+            rm.addEventListener('click', function () {
+              settings.supervisors.splice(idx, 1);
+              dbSaveSettings(settings, function () {
+                renderSupervisorList();
+                renderLeadSelect();
+                toast('Removed ' + name + '.', 'ok');
+              });
+            });
+            pill.appendChild(rm);
+            box.appendChild(pill);
+          })(i);
+        }
+      }
+
+      function addSupervisor() {
+        var inp = $('newSupervisorInput');
+        if (!inp) return;
+        var raw = inp.value.replace(/\s+/g, ' ').trim();
+        if (!raw) {
+          toast('Enter a supervisor name.', 'warn');
+          return;
+        }
+        var lower = raw.toLowerCase();
+        var list = settings.supervisors || [];
+        for (var i = 0; i < list.length; i++) {
+          if (String(list[i]).toLowerCase() === lower) {
+            toast('That supervisor is already listed.', 'warn');
+            return;
+          }
+        }
+        settings.supervisors.push(raw);
+        inp.value = '';
+        dbSaveSettings(settings, function () {
+          renderSupervisorList();
+          renderLeadSelect();
+          toast('Added ' + raw + '.', 'ok');
+        });
+      }
+
+      /* Rollover Stack Runs */
+      function renderRolloverRuns() {
+        var container = $('rolloverRuns');
+        if (!container) return;
+        container.innerHTML = '';
+
+        for (var i = 0; i < rolloverRuns.length; i++) {
+          (function (idx) {
+            var run = rolloverRuns[idx];
+            var row = document.createElement('div');
+            row.className = 'rollover-row';
+
+            var head = document.createElement('div');
+            head.className = 'rollover-head';
+            head.innerHTML = '<span>Rollover Run #' + (idx + 1) + '</span>';
+
+            var rmBtn = document.createElement('button');
+            rmBtn.type = 'button';
+            rmBtn.className = 'btn-remove-rollover';
+            rmBtn.textContent = '\u00d7';
+            rmBtn.setAttribute('aria-label', 'Remove rollover run');
+            rmBtn.addEventListener('click', function () {
+              rolloverRuns.splice(idx, 1);
+              renderRolloverRuns();
+            });
+            head.appendChild(rmBtn);
+            row.appendChild(head);
+
+            var dateField = document.createElement('div');
+            dateField.className = 'field';
+            var dateLbl = document.createElement('label');
+            dateLbl.textContent = 'Rollover Date';
+            var dateInp = document.createElement('input');
+            dateInp.type = 'date';
+            dateInp.value = run.date;
+            dateInp.required = true;
+            dateInp.addEventListener('change', function () {
+              rolloverRuns[idx].date = dateInp.value;
+            });
+            dateField.appendChild(dateLbl);
+            dateField.appendChild(dateInp);
+            row.appendChild(dateField);
+
+            var stacksRow = document.createElement('div');
+            stacksRow.className = 'row-2';
+
+            var sWrap = document.createElement('div');
+            var sLbl = document.createElement('label');
+            sLbl.textContent = 'Start Stack';
+            var sInp = document.createElement('input');
+            sInp.type = 'number';
+            sInp.step = '0.1';
+            sInp.min = '0';
+            sInp.inputMode = 'decimal';
+            sInp.value = run.startStack;
+            sInp.required = true;
+            sInp.addEventListener('input', function () {
+              rolloverRuns[idx].startStack = sInp.value;
+            });
+            sWrap.appendChild(sLbl);
+            sWrap.appendChild(sInp);
+
+            var fWrap = document.createElement('div');
+            var fLbl = document.createElement('label');
+            fLbl.textContent = 'Finish Stack';
+            var fInp = document.createElement('input');
+            fInp.type = 'number';
+            fInp.step = '0.1';
+            fInp.min = '0';
+            fInp.inputMode = 'decimal';
+            fInp.placeholder = 'e.g. 30';
+            fInp.value = run.finishStack;
+            fInp.required = true;
+            fInp.addEventListener('input', function () {
+              rolloverRuns[idx].finishStack = fInp.value;
+            });
+            fWrap.appendChild(fLbl);
+            fWrap.appendChild(fInp);
+
+            stacksRow.appendChild(sWrap);
+            stacksRow.appendChild(fWrap);
+            row.appendChild(stacksRow);
+
+            container.appendChild(row);
+          })(i);
+        }
+      }
+
+      /* Header Sync Pill & Minimal Last Submitted Footer */
+      function refreshUI() {
+        dbGetAllEntries(function (items) {
+          var pendingCount = 0;
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].status !== 'Synced') pendingCount++;
+          }
+
+          var pill = $('syncPill');
+          if (!items.length && !settings.endpointUrl) {
+            pill.textContent = 'Offline / Local';
+            pill.className = 'pill';
+          } else if (pendingCount > 0) {
+            pill.textContent = 'Waiting to send: ' + pendingCount;
+            pill.className = 'pill pill-warn';
+          } else {
+            pill.textContent = 'Synced';
+            pill.className = 'pill pill-ok';
+          }
+
+          var footer = $('lastSyncFooter');
+          if (!items.length) {
+            footer.innerHTML = 'Last submitted: <strong>None yet</strong>';
+          } else {
+            var sorted = items.slice().sort(function (a, b) {
+              return String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+            });
+            var last = sorted[0];
+            var en = last.entry || {};
+            var when = formatShortTimestamp(last.createdAt);
+            var who = en.lead || 'Unknown';
+            var range = en.range || '\u2014';
+            var isSynced = last.status === 'Synced';
+
+            footer.innerHTML =
+              'Last submitted: <strong>' + escapeHtml(when) + '</strong> \u00b7 ' +
+              '<strong>' + escapeHtml(who) + '</strong> \u00b7 ' +
+              'Stack: <strong>' + escapeHtml(range) + '</strong> \u00b7 ' +
+              '<span class="pill ' + (isSynced ? 'pill-ok' : 'pill-warn') + '">' +
+              (isSynced ? 'Synced' : 'Waiting to send') + '</span>';
+          }
+
+          if ($('settingsModal').classList.contains('open')) {
+            renderDashboard(items);
+          }
+        });
+      }
+
+      /* Settings Date-Range Dashboard (Synced Entries Only) */
+      function renderDashboard(items) {
+        var fromVal = $('dashFrom').value;
+        var toVal = $('dashTo').value;
+
+        var totalStacks = 0;
+        var totalHours = 0;
+        var totalShifts = 0;
+        var dayMap = {};
+
+        var perShift = {
+          First: { stacks: 0, hours: 0, count: 0 },
+          Second: { stacks: 0, hours: 0, count: 0 },
+          Third: { stacks: 0, hours: 0, count: 0 }
+        };
+
+        for (var i = 0; i < items.length; i++) {
+          var rec = items[i];
+          if (rec.status !== 'Synced') continue;
+          var en = rec.entry;
+          if (!en || !en.date) continue;
+
+          if (fromVal && en.date < fromVal) continue;
+          if (toVal && en.date > toVal) continue;
+
+          var st = parseFloat(en.totalStacks) || 0;
+          var hr = parseFloat(en.durationHours) || 0;
+          totalStacks += st;
+          totalHours += hr;
+          totalShifts += 1;
+          dayMap[en.date] = true;
+
+          if (perShift[en.shift]) {
+            perShift[en.shift].stacks += st;
+            perShift[en.shift].hours += hr;
+            perShift[en.shift].count += 1;
+          }
+        }
+
+        var uniqueDays = Object.keys(dayMap).length;
+        var dailyAvg = uniqueDays > 0 ? (totalStacks / uniqueDays) : 0;
+        var overallRate = totalHours > 0 ? (totalStacks / totalHours) : 0;
+
+        $('statTotalStacks').textContent = Math.round(totalStacks * 10) / 10;
+        $('statShiftCount').textContent = totalShifts + ' shift' + (totalShifts === 1 ? '' : 's');
+        $('statDailyAvg').textContent = dailyAvg.toFixed(1);
+        $('statDayCount').textContent = uniqueDays + ' day' + (uniqueDays === 1 ? '' : 's');
+        $('statOverallRate').textContent = overallRate.toFixed(1);
+
+        updateShiftTile(perShift.First, 'statFirstAvg', 'statFirstRate');
+        updateShiftTile(perShift.Second, 'statSecondAvg', 'statSecondRate');
+        updateShiftTile(perShift.Third, 'statThirdAvg', 'statThirdRate');
+      }
+
+      function updateShiftTile(obj, avgId, rateId) {
+        var avg = obj.count > 0 ? (obj.stacks / obj.count) : 0;
+        var rate = obj.hours > 0 ? (obj.stacks / obj.hours) : 0;
+        $(avgId).textContent = avg.toFixed(1);
+        $(rateId).textContent = rate.toFixed(1) + ' / hr';
+      }
+
+      function applyPresetDays(daysVal) {
+        var btns = document.querySelectorAll('.preset-btn');
+        for (var i = 0; i < btns.length; i++) {
+          if (btns[i].getAttribute('data-days') === String(daysVal)) {
+            btns[i].classList.add('active');
+          } else {
+            btns[i].classList.remove('active');
+          }
+        }
+
+        if (daysVal === 'all') {
+          $('dashFrom').value = '';
+          $('dashTo').value = '';
+        } else {
+          var n = parseInt(daysVal, 10) || 7;
+          var today = getTodayISO();
+          $('dashTo').value = today;
+          $('dashFrom').value = addDaysISO(today, -(n - 1));
+        }
+
+        dbGetAllEntries(renderDashboard);
+      }
+
+      /* Write-Only Sync POST */
+      function postEntry(record, callback) {
+        var url = settings.endpointUrl ? settings.endpointUrl.trim() : '';
+        if (!url) {
+          callback(false);
+          return;
+        }
+        try {
+          fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'submit',
+              entry: record.entry
+            })
+          })
+            .then(function (res) {
+              if (!res.ok) return null;
+              return res.json();
+            })
+            .then(function (data) {
+              callback(Boolean(data && data.ok === true));
+            })
+            .catch(function () {
+              callback(false);
+            });
+        } catch (err) {
+          callback(false);
+        }
+      }
+
+      /* Background Retry Queue */
+      var sending = false;
+      function flushPending() {
+        if (!db || sending || !settings || !settings.endpointUrl) return;
+        sending = true;
+        dbGetAllEntries(function (items) {
+          var list = (items || []).filter(function (x) { return x.status !== 'Synced'; });
+          (function next() {
+            var rec = list.shift();
+            if (!rec) {
+              sending = false;
+              if (typeof refreshUI === 'function') refreshUI();
+              return;
+            }
+            postEntry(rec, function (ok) {
+              if (!ok) return next();
+              rec.status = 'Synced';
+              dbSaveEntry(rec, next);
+            });
+          })();
+        });
+      }
+
+      /* Pre-Save Check Summary Row Helper */
+      function checkRow(label, value) {
+        return '<div class="check-row">' +
+          '<span class="check-key">' + escapeHtml(label) + '</span>' +
+          '<span class="check-val">' + escapeHtml(value) + '</span>' +
+          '</div>';
+      }
+
+      /* Form Submit -> Guard -> Iframe-Safe Pre-Save Check Modal */
+      function handleSubmit(e) {
+        e.preventDefault();
+
+        if (!db) {
+          toast('Storage unavailable. Nothing saved.', 'bad');
+          return;
+        }
+
+        var runs = [{
+          startStack: $('startStack').value,
+          finishStack: $('finishStack').value
+        }].concat(rolloverRuns);
+
+        var badRun = runs.some(function (r) {
+          var s = parseFloat(r.startStack);
+          var f = parseFloat(r.finishStack);
+          return isNaN(s) || isNaN(f) || f < s;
+        });
+
+        if (badRun) {
+          toast('Check stacks: missing, or finish below start.', 'bad');
+          return;
+        }
+
+        var flourWaste = Math.max(0, Math.round(Number($('flourWaste').value) || 0));
+        var binWaste = Math.max(0, Number($('binWaste').value) || 0);
+        var flourWasteReason = flourWaste > 0 ? $('flourWasteReason').value : '';
+        var binWasteReason = binWaste > 0 ? $('binWasteReason').value : '';
+        var notes = $('notes').value.trim();
+
+        var shiftDate = $('shiftDate').value;
+        var lead = $('leadSelect').value;
+        var startTime = $('startTime').value;
+        var finishTime = $('finishTime').value;
+        var startStackVal = $('startStack').value;
+        var finishStackVal = $('finishStack').value;
+
+        var summary = getRunsSummary(shiftDate, startStackVal, finishStackVal, rolloverRuns);
+        var durationHours = calcDurationHours(startTime, finishTime);
+
+        var rolloversCopy = [];
+        var latestRolloverDate = '';
+        for (var i = 0; i < rolloverRuns.length; i++) {
+          var rr = rolloverRuns[i];
+          rolloversCopy.push({
+            date: rr.date,
+            startStack: rr.startStack,
+            finishStack: rr.finishStack
+          });
+          if (rr.date && rr.date > latestRolloverDate) {
+            latestRolloverDate = rr.date;
+          }
+        }
+
+        var lastFinishStack = rolloverRuns.length > 0
+          ? rolloverRuns[rolloverRuns.length - 1].finishStack
+          : finishStackVal;
+
+        var entryId = 'pita_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        var createdAt = new Date().toISOString();
+
+        pendingSave = {
+          record: {
+            id: entryId,
+            createdAt: createdAt,
+            status: 'Pending',
+            entry: {
+              id: entryId,
+              createdAt: createdAt,
+              date: shiftDate,
+              shift: currentShift,
+              lead: lead,
+              startTime: startTime,
+              finishTime: finishTime,
+              durationHours: durationHours,
+              startStack: parseFloat(startStackVal),
+              finishStack: parseFloat(finishStackVal),
+              rolloverRuns: rolloversCopy,
+              range: summary.rangeText,
+              totalStacks: summary.totalStacks,
+              flourWaste: flourWaste,
+              flourWasteReason: flourWasteReason,
+              binWaste: binWaste,
+              binWasteReason: binWasteReason,
+              notes: notes
+            }
+          },
+          lastFinishStack: lastFinishStack,
+          latestRolloverDate: latestRolloverDate,
+          shiftDate: shiftDate,
+          shift: currentShift,
+          finishTime: finishTime
+        };
+
+        var html = '';
+        html += checkRow('Date', shiftDate);
+        html += checkRow('Shift', currentShift);
+        html += checkRow('Name', lead || 'Not selected');
+        html += checkRow('Time', startTime + ' \u2013 ' + finishTime);
+        html += checkRow('Stacks', startStackVal + ' to ' + finishStackVal);
+
+        for (var k = 0; k < rolloversCopy.length; k++) {
+          var er = rolloversCopy[k];
+          html += checkRow('Extra run ' + er.date, er.startStack + ' to ' + er.finishStack);
+        }
+
+        if (flourWaste > 0) {
+          var fText = flourWaste + ' bag' + (flourWaste === 1 ? '' : 's') +
+            (flourWasteReason ? ' (' + flourWasteReason + ')' : '');
+          html += checkRow('Flour Waste', fText);
+        }
+
+        if (binWaste > 0) {
+          var bText = binWaste + ' bin' + (binWaste === 1 ? '' : 's') +
+            (binWasteReason ? ' (' + binWasteReason + ')' : '');
+          html += checkRow('Bin Waste', bText);
+        }
+
+        if (notes) {
+          html += checkRow('Notes', notes);
+        }
+
+        $('checkSummary').innerHTML = html;
+        $('checkModal').classList.add('open');
+      }
+
+      /* Confirm Save from #checkModal */
+      function confirmSave() {
+        var draft = pendingSave;
+        pendingSave = null;
+        $('checkModal').classList.remove('open');
+
+        if (!draft || !draft.record) return;
+
+        dbSaveEntry(draft.record, function (err) {
+          if (err) {
+            toast('Could not save entry locally.', 'bad');
+            return;
+          }
+
+          safeLocalSet(KEY_LAST_FINISH, draft.lastFinishStack);
+          safeLocalSet(KEY_PRIOR_FINISH_TIME, draft.finishTime);
+
+          var curIdx = SHIFT_ORDER.indexOf(draft.shift);
+          var nextShift = SHIFT_ORDER[(curIdx + 1) % SHIFT_ORDER.length];
+
+          var nextDate = draft.shiftDate;
+          if (draft.shift === 'Third') {
+            nextDate = addDaysISO(draft.shiftDate, 1);
+          }
+          if (draft.latestRolloverDate && draft.latestRolloverDate > nextDate) {
+            nextDate = draft.latestRolloverDate;
+          }
+
+          $('shiftDate').value = nextDate;
+          $('startStack').value = String(draft.lastFinishStack);
+          $('finishStack').value = '';
+          $('flourWaste').value = '0';
+          $('binWaste').value = '0';
+          $('notes').value = '';
+          updateWasteReasons();
+          rolloverRuns = [];
+          renderRolloverRuns();
+          setActiveShift(nextShift, true);
+
+          refreshUI();
+          toast('Shift saved locally.', 'ok');
+          flushPending();
+        });
+      }
+
+      /* Export Pending CSV */
+      function exportPendingCsv() {
+        dbGetAllEntries(function (items) {
+          var pending = [];
+          for (var i = 0; i < items.length; i++) {
+            if (items[i].status !== 'Synced') pending.push(items[i]);
+          }
+          if (!pending.length) {
+            toast('No pending entries to export.', 'warn');
+            return;
+          }
+
+          var rows = [
+            ['ID', 'CreatedAt', 'Date', 'Shift', 'Lead', 'StartTime', 'FinishTime', 'Range', 'TotalStacks', 'FlourWaste', 'FlourReason', 'BinWaste', 'BinReason', 'Notes']
+          ];
+          for (var j = 0; j < pending.length; j++) {
+            var en = pending[j].entry || {};
+            rows.push([
+              pending[j].id,
+              pending[j].createdAt,
+              en.date || '',
+              en.shift || '',
+              en.lead || '',
+              en.startTime || '',
+              en.finishTime || '',
+              en.range || '',
+              en.totalStacks || 0,
+              en.flourWaste || 0,
+              en.flourWasteReason || '',
+              en.binWaste || 0,
+              en.binWasteReason || '',
+              en.notes || ''
+            ]);
+          }
+
+          var csv = rows.map(function (r) {
+            return r.map(function (cell) {
+              return '"' + String(cell).replace(/"/g, '""') + '"';
+            }).join(',');
+          }).join('\n');
+
+          try {
+            var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'pita-pending-' + getTodayISO() + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            toast('Exported ' + pending.length + ' pending entries.', 'ok');
+          } catch (err) {
+            toast('CSV export not supported in this view.', 'bad');
+          }
+        });
+      }
+
+      /* Clear Synced History */
+      function clearSyncedHistory() {
+        if (!db) {
+          toast('Storage unavailable.', 'bad');
+          return;
+        }
+        dbGetAllEntries(function (items) {
+          try {
+            var tx = db.transaction('entries', 'readwrite');
+            var store = tx.objectStore('entries');
+            var count = 0;
+            for (var i = 0; i < items.length; i++) {
+              if (items[i].status === 'Synced') {
+                store.delete(items[i].id);
+                count++;
+              }
+            }
+            tx.oncomplete = function () {
+              refreshUI();
+              toast('Cleared ' + count + ' synced entries.', 'ok');
+            };
+          } catch (err) {
+            toast('Failed to clear synced history.', 'bad');
+          }
+        });
+      }
+
+      /* App Initialization */
+      function init() {
+        // Guess shift and date from the clock. One hour is taken off so a log
+        // filled in just after a shift ends still counts for that shift.
+        var t = new Date(Date.now() - 60 * 60 * 1000);
+        var h = t.getHours();
+        var guess = (h >= 6 && h < 15) ? 'First' : (h >= 15 && h < 22) ? 'Second' : 'Third';
+        if (h < 6) t.setDate(t.getDate() - 1); // overnight belongs to the day it began
+        $('shiftDate').value = t.getFullYear() + '-' + pad2(t.getMonth() + 1) + '-' + pad2(t.getDate());
+
+        var savedFinish = safeLocalGet(KEY_LAST_FINISH);
+        $('startStack').value = savedFinish || '0';
+
+        setActiveShift(guess, false);
+        renderLeadSelect();
+        renderSupervisorList();
+        updateWasteReasons();
+
+        // Shift Toggle Buttons
+        var shiftBtns = document.querySelectorAll('.shift-btn');
+        for (var i = 0; i < shiftBtns.length; i++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              setActiveShift(btn.getAttribute('data-shift'), false);
+            });
+          })(shiftBtns[i]);
+        }
+
+        // Rollover + Button
+        $('addRolloverBtn').addEventListener('click', function () {
+          var baseDate = $('shiftDate').value || getTodayISO();
+          var nextRollDate = addDaysISO(baseDate, rolloverRuns.length + 1);
+          rolloverRuns.push({
+            date: nextRollDate,
+            startStack: '0',
+            finishStack: ''
+          });
+          renderRolloverRuns();
+        });
+
+        // Flour Waste Steppers
+        $('flourMinus').addEventListener('click', function () {
+          var v = parseInt($('flourWaste').value, 10) || 0;
+          $('flourWaste').value = String(Math.max(0, v - 1));
+          updateWasteReasons();
+        });
+        $('flourPlus').addEventListener('click', function () {
+          var v = parseInt($('flourWaste').value, 10) || 0;
+          $('flourWaste').value = String(Math.max(0, v + 1));
+          updateWasteReasons();
+        });
+        $('flourWaste').addEventListener('input', updateWasteReasons);
+        $('flourWaste').addEventListener('change', function () {
+          var v = Math.max(0, Math.round(Number($('flourWaste').value) || 0));
+          $('flourWaste').value = String(v);
+          updateWasteReasons();
+        });
+
+        // Bin Waste Steppers
+        $('binMinus').addEventListener('click', function () {
+          var v = Math.max(0, (Number($('binWaste').value) || 0) - 0.25);
+          $('binWaste').value = String(Math.round(v * 100) / 100);
+          updateWasteReasons();
+        });
+        $('binPlus').addEventListener('click', function () {
+          var v = Math.max(0, (Number($('binWaste').value) || 0) + 0.25);
+          $('binWaste').value = String(Math.round(v * 100) / 100);
+          updateWasteReasons();
+        });
+        $('binWaste').addEventListener('input', updateWasteReasons);
+        $('binWaste').addEventListener('change', function () {
+          var v = Math.max(0, Number($('binWaste').value) || 0);
+          $('binWaste').value = String(Math.round(v * 100) / 100);
+          updateWasteReasons();
+        });
+
+        // Submit Form & Pre-Save Check Modal
+        $('shiftForm').addEventListener('submit', handleSubmit);
+        $('cancelCheckBtn').addEventListener('click', function () {
+          pendingSave = null;
+          $('checkModal').classList.remove('open');
+        });
+        $('confirmCheckBtn').addEventListener('click', confirmSave);
+
+        // PIN Modal
+        $('openSettingsBtn').addEventListener('click', function () {
+          $('pinInput').value = '';
+          $('pinModal').classList.add('open');
+          setTimeout(function () {
+            $('pinInput').focus();
+          }, 60);
+        });
+
+        $('closePinBtn').addEventListener('click', function () {
+          $('pinModal').classList.remove('open');
+        });
+
+        function unlockSettings() {
+          if ($('pinInput').value === settings.pin) {
+            $('pinModal').classList.remove('open');
+            $('endpointUrl').value = settings.endpointUrl || '';
+            $('endpointUrl').readOnly = true;
+            $('toggleEditUrlBtn').textContent = 'Edit';
+            $('newPinInput').value = '';
+            $('pingStatus').textContent = '';
+            $('pingStatus').className = 'ping-status';
+            renderSupervisorList();
+            $('settingsModal').classList.add('open');
+            applyPresetDays(7);
+          } else {
+            toast('Incorrect PIN.', 'bad');
+            $('pinInput').value = '';
+            $('pinInput').focus();
+          }
+        }
+
+        $('unlockPinBtn').addEventListener('click', unlockSettings);
+        $('pinInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            unlockSettings();
+          }
+        });
+
+        $('closeSettingsBtn').addEventListener('click', function () {
+          $('settingsModal').classList.remove('open');
+        });
+
+        // Dashboard Presets & Custom Dates
+        var presetBtns = document.querySelectorAll('.preset-btn');
+        for (var p = 0; p < presetBtns.length; p++) {
+          (function (btn) {
+            btn.addEventListener('click', function () {
+              applyPresetDays(btn.getAttribute('data-days'));
+            });
+          })(presetBtns[p]);
+        }
+
+        $('dashFrom').addEventListener('change', function () {
+          var btns = document.querySelectorAll('.preset-btn');
+          for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+          dbGetAllEntries(renderDashboard);
+        });
+        $('dashTo').addEventListener('change', function () {
+          var btns = document.querySelectorAll('.preset-btn');
+          for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+          dbGetAllEntries(renderDashboard);
+        });
+
+        // Supervisors Manager
+        $('addSupervisorBtn').addEventListener('click', addSupervisor);
+        $('newSupervisorInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addSupervisor();
+          }
+        });
+
+        // Endpoint URL Edit / Lock Toggle
+        $('toggleEditUrlBtn').addEventListener('click', function () {
+          var inp = $('endpointUrl');
+          if (inp.readOnly) {
+            inp.readOnly = false;
+            $('toggleEditUrlBtn').textContent = 'Lock';
+            inp.focus();
+          } else {
+            inp.readOnly = true;
+            $('toggleEditUrlBtn').textContent = 'Edit';
+          }
+        });
+
+        // Test Ping
+        $('testPingBtn').addEventListener('click', function () {
+          var url = $('endpointUrl').value.trim();
+          var st = $('pingStatus');
+          if (!url) {
+            st.textContent = 'Enter a valid /exec URL first.';
+            st.className = 'ping-status ping-bad';
+            return;
+          }
+          st.textContent = 'Pinging...';
+          st.className = 'ping-status';
+          try {
+            fetch(url, { method: 'GET' })
+              .then(function (res) {
+                if (res.ok) {
+                  st.textContent = 'Connected (OK)';
+                  st.className = 'ping-status ping-ok';
+                } else {
+                  st.textContent = 'Error: HTTP ' + res.status;
+                  st.className = 'ping-status ping-bad';
+                }
+              })
+              .catch(function (err) {
+                st.textContent = 'Ping failed: ' + (err && err.message ? err.message : 'Network error');
+                st.className = 'ping-status ping-bad';
+              });
+          } catch (err) {
+            st.textContent = 'Ping failed.';
+            st.className = 'ping-status ping-bad';
+          }
+        });
+
+        // Save Settings
+        $('saveSettingsBtn').addEventListener('click', function () {
+          settings.endpointUrl = $('endpointUrl').value.trim();
+          var np = $('newPinInput').value.trim();
+          if (np) {
+            settings.pin = np;
+            $('newPinInput').value = '';
+          }
+          $('endpointUrl').readOnly = true;
+          $('toggleEditUrlBtn').textContent = 'Edit';
+          dbSaveSettings(settings, function () {
+            renderLeadSelect();
+            refreshUI();
+            toast('Settings saved.', 'ok');
+            flushPending();
+          });
+        });
+
+        // Export & Clear
+        $('exportCsvBtn').addEventListener('click', exportPendingCsv);
+        $('clearSyncedBtn').addEventListener('click', clearSyncedHistory);
+
+        // Open IndexedDB & hydrate saved settings
+        openDatabase(function (err) {
+          if (err) {
+            toast('Offline storage unavailable.', 'warn');
+            refreshUI();
+            return;
+          }
+          dbLoadSettings(function (loaded) {
+            settings = loaded;
+            renderLeadSelect();
+            renderSupervisorList();
+            refreshUI();
+            flushPending();
+          });
+        });
+      }
+
+      window.addEventListener('online', flushPending);
+      setInterval(flushPending, 30000);
+      document.addEventListener('DOMContentLoaded', init);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist(); // ask the browser not to clear saved data
+      }
+    })();
+  </script>
+</body>
+</html>
