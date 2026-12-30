@@ -1,5 +1,5 @@
 // Change the version number when you upload a new index.html
-var CACHE = 'pita-v1';
+var CACHE = 'pita-v2';
 var FILES = ['./', 'index.html', 'manifest.json', 'icon.png'];
 
 self.addEventListener('install', function (e) {
